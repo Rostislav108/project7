@@ -2,7 +2,7 @@ from datetime import datetime  # Импорт необходим для парс
 from typing import List, Dict
 
 
-def filter_by_status(
+def filter_by_state(
         operations: list[dict],  # <--- Исправлено название параметра
         state: str = "EXECUTED",
 ) -> List[Dict]:
