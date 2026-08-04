@@ -1,39 +1,61 @@
-from datetime import datetime  # Импорт необходим для функции сортировки
+from datetime import datetime  # Импорт необходим для парсинга дат
+from typing import List, Dict
 
 
-def filter_by_state(operations_list, state="EXECUTED"):
+def filter_by_state(
+        operations: list[dict],  # <--- Исправлено название параметра
+        state: str = "EXECUTED",
+) -> List[Dict]:
     """
-    Фильтрует список банковских операций по статусу.
+    Фильтрует список банковских операций по значению статуса.
 
     Args:
-        operations_list (list): Список словарей с операциями.
-        state (str, optional): Статус операции. По умолчанию "EXECUTED".
+        operations (list[dict]): Список словарей-операций.
+            Пример структуры операции: {"id": int, "date": str, "state": str}.
+        state (str, optional): Статус операции ("EXECUTED", "CANCELED").
 
     Returns:
-        list: Отфильтрованный список операций.
-    """
-    return [op for op in operations_list if op.get('state') == state]
+        List[Dict]: Отфильтрованный список.
+    """  # <--- Добавлен docstring!
+
+    return [op for op in operations if op.get("state") == state]
 
 
-def sort_by_date(operations_list, reverse=False):
+def sort_by_date(
+        operations: list[dict],
+        reverse: bool = False,
+) -> List[Dict]:
     """
     Сортирует список банковских операций по дате.
 
     Args:
-        operations_list (list): Список словарей с операциями.
-        reverse (bool, optional): Порядок сортировки. False — возрастающий,
-            True — убывающий. По умолчанию False.
+        operations (list[dict]): Список словарей-операций.
+            Дата должна быть в формате ISO8601 с микросекундами
+            (например, "2023-09-14T17:12:16.123456").
+        reverse (bool, optional): Порядок сортировки.
+            False — от старых к новым.
+            True — от новых к старым.
 
     Returns:
-        list: Сортированный список операций.
+        List[Dict]: Отсортированный список.
     """
 
-    def extract_datetime(op):
-        date_str = op['date'].split('.')[0]
-        return datetime.strptime(date_str, "%Y-%m-%dT%H:%M:%S")
+    def _extract_datetime(op):
+        date_str = op.get("date")
+        try:
+            # Метод fromisoformat сам игнорирует микросекунды.
+            return datetime.fromisoformat(date_str)
+        except ValueError:
+            # Если дата не валидна или отсутствует, ставим её в конец списка.
+            return datetime.min
 
-    return sorted(
-        operations_list,
-        key=extract_datetime,
-        reverse=reverse
-    )
+    return sorted(operations, key=_extract_datetime, reverse=reverse)
+
+
+# Тестовые операции для проверки работы фильтров и сортировок.
+TEST_OPERATIONS = [
+    {"id": 1, "date": "2023-09-14T17:12:16.123456", "state": "EXECUTED"},
+    {"id": 2, "date": "2023-09-14T17:12:16.123456", "state": "CANCELED"},
+    {"id": 3, "date": "2023-07-11T12:16:19.716081", "state": "EXECUTED"},
+    {"id": 4, "date": "2023-08-07T11:12:19.123456", "state": "EXECUTED"}
+]

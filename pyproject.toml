@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "home-work"
 version = "0.1.0"
-description = ""
+description = "Домашняя работа по Git"
 authors = ["ростислав <rost.tw@yandex.ru>"]
 readme = "README.md"
 
@@ -12,3 +12,6 @@ python = "^3.14"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+flake8 = "^6"
+mypy = "^0.99"
