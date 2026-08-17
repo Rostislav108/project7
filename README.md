@@ -70,3 +70,38 @@ flake8 src tests
 В папке `.github/workflows` лежит конфигурация GitHub Actions:
 при пуше и pull request выполняются flake8, pytest и сборка отчёта
 о покрытии (артефакт `coverage-report`).
+
+## Модуль generators
+
+Модуль содержит функции-генераторы для работы с большими массивами
+данных транзакций.
+
+### filter_by_currency(transactions, currency)
+
+Возвращает итератор транзакций, валюта которых соответствует заданной.
+
+```python
+usd_transactions = filter_by_currency(transactions, "USD")
+for _ in range(2):
+    print(next(usd_transactions))
+```
+
+### transaction_descriptions(transactions)
+
+Возвращает описания операций по очереди.
+
+```python
+descriptions = transaction_descriptions(transactions)
+for _ in range(5):
+    print(next(descriptions))
+```
+
+### card_number_generator(start, stop)
+
+Генерирует номера банковских карт в формате XXXX XXXX XXXX XXXX
+в заданном диапазоне.
+
+```python
+for card_number in card_number_generator(1, 5):
+    print(card_number)
+```
