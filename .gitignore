@@ -6,4 +6,5 @@ venv/
 .coverage
 .env
 htmlcov/
+logs/
 .idea/
