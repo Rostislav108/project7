@@ -7,16 +7,17 @@
 
 ```
 bank/
+├── main.py            # пользовательский интерфейс (модуль main)
 ├── src/
-│   ├── masks.py        # маскирование карт и счетов
-│   ├── widget.py       # mask_account_card, get_date
-│   ├── processing.py   # filter_by_state, sort_by_date
-│   └── file_utils.py   # чтение транзакций из CSV и Excel
-├── data/               # файлы с данными о транзакциях
-├── tests/              # тесты pytest
-├── .flake8             # конфигурация flake8
-├── pyproject.toml      # настройки pytest и coverage
-└── requirements.txt    # зависимости
+│   ├── masks.py       # маскирование карт и счетов
+│   ├── widget.py      # mask_account_card, get_date
+│   ├── processing.py  # filter_by_state, sort_by_date, поиск и подсчёт
+│   └── file_utils.py  # чтение транзакций из CSV и Excel
+├── data/              # файлы с данными о транзакциях
+├── tests/             # тесты pytest
+├── .flake8            # конфигурация flake8
+├── pyproject.toml     # настройки pytest и coverage
+└── requirements.txt   # зависимости
 ```
 
 ## Установка
@@ -38,11 +39,44 @@ pip install -r requirements.txt
 - `filter_by_state` — фильтрация операций по статусу;
 - `sort_by_date` — сортировка операций по дате;
 - `read_transactions_csv` — чтение транзакций из CSV-файла;
-- `read_transactions_excel` — чтение транзакций из Excel-файла.
+- `read_transactions_excel` — чтение транзакций из Excel-файла;
+- `process_bank_search` — поиск операций по строке в описании;
+- `process_bank_operations` — подсчёт количества операций по категориям.
 
 В тестах используются фикстуры (`conftest.py`), параметризация
 (`@pytest.mark.parametrize`), а также `Mock` и `patch` из модуля
 `unittest.mock` (при тестировании функций чтения из CSV и Excel).
+
+## Поиск операций и подсчёт категорий
+
+В модуле `src/processing.py` реализованы дополнительные функции
+обработки операций:
+
+- `process_bank_search(data, search)` — возвращает операции, в описании
+  которых встречается искомая строка. Поиск выполняется с помощью
+  регулярных выражений (библиотека `re`), независимо от регистра;
+- `process_bank_operations(data, categories)` — возвращает словарь,
+  в котором ключи — названия категорий (значения поля `description`),
+  а значения — количество операций в каждой категории. Подсчёт
+  выполняется с помощью `Counter` из библиотеки `collections`.
+
+## Пользовательский интерфейс
+
+Модуль `main.py` — интерактивная программа, которая работает
+с банковскими транзакциями. Программа позволяет:
+
+1. выбрать источник данных: JSON-, CSV- или XLSX-файл;
+2. отфильтровать операции по статусу (EXECUTED, CANCELED, PENDING);
+3. отсортировать операции по дате (по возрастанию или убыванию);
+4. вывести только рублёвые транзакции;
+5. отфильтровать операции по слову в описании;
+6. распечатать итоговый список транзакций.
+
+Запуск программы:
+
+```bash
+python main.py
+```
 
 ## Чтение транзакций из CSV и Excel
 
