@@ -30,9 +30,14 @@ def read_transactions_excel(file_path: str | Path = OPERATIONS_FILE) -> list[dic
         Список словарей, где ключи — названия колонок файла.
     """
     frame = pd.read_excel(file_path)
-    frame = frame.where(pd.notna(frame), None)
-    records = cast(list[dict[str, Any]], frame.to_dict(orient="records"))
-    return records
+    records = [
+        {
+            str(key): (None if pd.isna(value) else value)
+            for key, value in row.items()
+        }
+        for row in frame.to_dict(orient="records")
+    ]
+    return cast(list[dict[str, Any]], records)
 
 
 def read_user_settings(file_path: str | Path = SETTINGS_FILE) -> dict[str, Any]:
