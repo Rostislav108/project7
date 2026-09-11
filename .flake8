@@ -1,12 +1,6 @@
-# Удаляем старый файл
-Remove-Item .flake8 -Force
-
-# Создаём новый файл с помощью echo
-@'
 [flake8]
-max-line-length=120 # Лимит для SkyPro
-extend-ignore=E203,W503,E402,W391 ; Пробелы перед двоеточием...
+max-line-length=120
+extend-ignore=E203,W503,E402,W391,W293
 per-file-ignores=
-    tests/*:E402 ; Для всех файлов в папке tests игнорируем правило импорта модулей не сверху
-'@ | Out-File -Encoding utf8 -NoNewline .flake8
- extend-ignore=E203,W503,E402,W391,W293
+    tests/*:E402
+exclude=.git,__pycache__,build,dist,.venv,venv,htmlcov,.pytest_cache,reports

@@ -3,6 +3,10 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
 .coverage
 htmlcov/
 .idea/
+logs/
+reports/
+.env

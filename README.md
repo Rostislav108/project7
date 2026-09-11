@@ -1,20 +1,27 @@
-# Банковский виджет
+# Приложение для анализа банковских операций
 
-Проект для маскирования номеров карт и счетов, а также обработки
-списков банковских операций.
+Курсовой проект: приложение анализирует транзакции из Excel-файла,
+генерирует JSON-данные для веб-страниц, предоставляет сервисы
+и формирует отчёты.
 
 ## Структура проекта
 
 ```
-bank/
-├── src/
-│   ├── masks.py        # маскирование карт и счетов
-│   ├── widget.py       # mask_account_card, get_date
-│   └── processing.py   # filter_by_state, sort_by_date
-├── tests/              # тесты pytest
-├── .flake8             # конфигурация flake8
-├── pyproject.toml      # настройки pytest и coverage
-└── requirements.txt    # зависимости
+src/
+├── __init__.py
+├── utils.py       # чтение данных, работа с датами и настройками
+├── main.py        # демонстрация работы приложения
+├── views.py       # JSON-ответы для веб-страниц (Главная, События)
+├── services.py    # сервисы: кешбэк, инвесткопилка, поиск
+└── reports.py     # отчёты: траты по категории, дням недели, типу дня
+data/
+└── operations.xlsx  # данные о транзакциях
+tests/
+├── test_utils.py
+├── test_views.py
+├── test_services.py
+└── test_reports.py
+user_settings.json   # настройки валют и акций пользователя
 ```
 
 ## Установка
@@ -23,50 +30,68 @@ bank/
 pip install -r requirements.txt
 ```
 
+## Запуск
+
+```bash
+python -m src.main
+```
+
+## Возможности
+
+### Веб-страницы (`src/views.py`)
+
+- `main_page(date_time)` — JSON для страницы **«Главная»**: приветствие
+  по времени суток, расходы и кешбэк по картам, топ-5 транзакций,
+  курсы валют и цены акций из `user_settings.json`;
+- `events_page(date_time, period)` — JSON для страницы **«События»**:
+  расходы (общая сумма, топ-7 категорий + «Остальное»),
+  «Переводы и наличные», поступления, курсы валют и цены акций.
+  Период: `W` — неделя, `M` — месяц (по умолчанию), `Y` — год, `ALL` — всё.
+
+Данные для страниц берутся с начала месяца, на который выпадает
+входящая дата, по саму дату.
+
+### Сервисы (`src/services.py`)
+
+- `cashback_categories(data, year, month)` — выгодные категории
+  повышенного кешбэка (ставка 5 %) за указанный месяц;
+- `investment_bank(month, transactions, limit)` — сумма, которую
+  удалось бы отложить в «Инвесткопилку» за счёт округления трат;
+- `simple_search(transactions, query)` — поиск транзакций по подстроке
+  в описании или категории (без учёта регистра);
+- `search_by_phones(transactions)` — поиск транзакций с мобильными
+  номерами в описании;
+- `search_person_transfers(transactions)` — поиск переводов
+  физическим лицам.
+
+### Отчёты (`src/reports.py`)
+
+- `report_to_file(filename=None)` — декоратор, записывающий результат
+  отчёта в файл (в папку `reports`);
+- `spending_by_category(transactions, category, date)` — траты по
+  заданной категории за последние три месяца;
+- `spending_by_weekday(transactions, date)` — средние траты по дням недели;
+- `spending_by_workday(transactions, date)` — средние траты в рабочий
+  и выходной день.
+
 ## Тестирование
 
 Проект покрыт автоматическими тестами на **pytest**.
-
-### Что покрыто тестами
-
-- `get_mask_card_number` — маскирование номера карты;
-- `get_mask_account` — маскирование номера счёта;
-- `mask_account_card` — маскирование номера в строке;
-- `get_date` — преобразование даты в формат ДД.ММ.ГГГГ;
-- `filter_by_state` — фильтрация операций по статусу;
-- `sort_by_date` — сортировка операций по дате.
-
-В тестах используются фикстуры (`conftest.py`) и параметризация
-(`@pytest.mark.parametrize`).
-
-### Запуск тестов
 
 ```bash
 pytest
 ```
 
-### Покрытие кода тестами
-
-Требуемый уровень покрытия — не менее 80 %.
+Покрытие кода:
 
 ```bash
 pytest --cov=src --cov-report=term-missing
 ```
 
-Отчёт в формате HTML сохраняется в папку `htmlcov`:
-
-```bash
-pytest --cov=src --cov-report=html
-```
-
-### Проверка стиля кода (flake8)
+## Проверка стиля кода
 
 ```bash
 flake8 src tests
+isort --check-only src tests
+mypy src
 ```
-
-## CI
-
-В папке `.github/workflows` лежит конфигурация GitHub Actions:
-при пуше и pull request выполняются flake8, pytest и сборка отчёта
-о покрытии (артефакт `coverage-report`).
