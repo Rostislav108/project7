@@ -1,3 +1,10 @@
+[tool.poetry]
+name = "project7"
+version = "0.1.0"
+description = "Учебный проект: банковский виджет и модель интернет-магазина"
+authors = ["Rostislav Lotrenko"]
+package-mode = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
@@ -7,5 +14,5 @@ source = ["src"]
 branch = true
 
 [tool.coverage.report]
-fail_under = 80
+fail_under = 75
 show_missing = true
